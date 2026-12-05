@@ -119,6 +119,9 @@ alias cnm='find . -type d -name "node_modules" -exec rm -rf {} + && find . -type
 # Changesets aliases
 alias changesets="npx @changesets/cli $@"
 
+# Claude capped at 100 columns (narrower windows still wrap at the edge). `command claude` skips it.
+alias claude='maxcols claude'
+
 # Claude with headroom context compression
 hclaude() { headroom wrap claude "$@"; }
 claudeh() { headroom wrap claude "$@"; }

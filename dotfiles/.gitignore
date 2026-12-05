@@ -46,3 +46,6 @@ Temporary Items
 
 # Playwright screenshots — wiped at session end
 .context/playwright/
+
+# Subagent reports — a subagent's log of a change, kept out of git
+.context/assets/subagent-reports/

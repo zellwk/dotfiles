@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Run a command with the terminal width capped at MAXCOLS (default 100).
+
+Narrower windows keep their real width, so text still wraps when you shrink.
+Usage: maxcols claude
+"""
+import fcntl
+import os
+import signal
+import struct
+import subprocess
+import sys
+import termios
+
+MAX_COLS = int(os.environ.get('MAXCOLS', 100))
+try:
+  tty = os.open('/dev/tty', os.O_RDWR)
+except OSError:
+  # No terminal (cron, CI): nothing to cap, so run the command as-is.
+  os.execvp(sys.argv[1], sys.argv[1:])
+
+
+def clamp(*_):
+  rows, cols, xpx, ypx = struct.unpack('HHHH', fcntl.ioctl(tty, termios.TIOCGWINSZ, b'\0' * 8))
+  if cols > MAX_COLS:
+    fcntl.ioctl(tty, termios.TIOCSWINSZ, struct.pack('HHHH', rows, MAX_COLS, xpx, ypx))
+
+
+clamp()
+signal.signal(signal.SIGWINCH, clamp)
+child = subprocess.Popen(sys.argv[1:])
+# Ctrl-C belongs to the child. Set after Popen so the child doesn't inherit the ignore.
+signal.signal(signal.SIGINT, signal.SIG_IGN)
+sys.exit(child.wait())
